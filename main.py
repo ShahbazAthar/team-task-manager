@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 import models, schemas
 from database import engine, Base, get_db
@@ -8,6 +10,7 @@ from datetime import datetime
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 Base.metadata.create_all(bind=engine)
 
@@ -41,12 +44,17 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 @app.get("/")
 def read_root():
+    return FileResponse("static/index.html")
+
+@app.get("/health")
+def health():
     return {"message": "API is running"}
 
 @app.get("/me")
 def get_me(user = Depends(get_current_user)):
     return {
         "id": user.id,
+        "name": user.name,
         "email": user.email,
         "role": user.role
     }
@@ -70,6 +78,24 @@ def create_project(project: ProjectCreate, user = Depends(get_current_user), db:
         "name": new_project.name,
         "created_by": user.id
     }
+
+@app.get("/projects")
+def list_projects(user = Depends(get_current_user), db: Session = Depends(get_db)):
+    projects = db.query(models.Project).order_by(models.Project.id.desc()).all()
+    return [{"id": p.id, "name": p.name} for p in projects]
+
+@app.get("/tasks")
+def list_tasks(user = Depends(get_current_user), db: Session = Depends(get_db)):
+    tasks = db.query(models.Task).filter(models.Task.assigned_to == user.id).order_by(models.Task.due_date.asc()).all()
+    return [{
+        "id": t.id,
+        "title": t.title,
+        "description": t.description,
+        "status": t.status,
+        "due_date": t.due_date.isoformat() if t.due_date else None,
+        "project_id": t.project_id,
+        "project_name": t.project.name if t.project else "Untitled project",
+    } for t in tasks]
 
 @app.post("/tasks")
 def create_task(task: schemas.TaskCreate, user = Depends(get_current_user), db: Session = Depends(get_db)):

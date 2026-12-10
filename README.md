@@ -1,6 +1,6 @@
 # Team Task Manager
 
-A backend system built using FastAPI for managing projects and tasks with authentication and role-based access control.
+A team task manager with a responsive web frontend and a FastAPI backend for managing projects and assigned work.
 
 ## Features
 - JWT Authentication (Signup/Login)
@@ -8,6 +8,7 @@ A backend system built using FastAPI for managing projects and tasks with authen
 - Task assignment and tracking
 - Role-Based Access Control (RBAC)
 - Dashboard (total, completed, pending, overdue tasks)
+- Responsive browser interface served by FastAPI at `/`
 
 ## Tech Stack
 - FastAPI
@@ -20,7 +21,9 @@ A backend system built using FastAPI for managing projects and tasks with authen
 - POST /login
 - GET /me
 - POST /projects
+- GET /projects
 - POST /tasks
+- GET /tasks
 - PATCH /tasks/{task_id}
 - GET /dashboard
 
@@ -33,3 +36,5 @@ https://web-production-52cd7.up.railway.app/docs
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
+
+Open http://127.0.0.1:8000 to use the frontend. The interactive API documentation remains available at http://127.0.0.1:8000/docs.
